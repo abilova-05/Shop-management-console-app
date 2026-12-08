@@ -29,8 +29,7 @@ public class CategoryService : ICategoryService
     public Category Update(int id, string name)
     {
         var category = GetById(id);
-        string newName = name.EnsureValidName(); // əvvəlcə yoxlayırıq, sonra dəyişirik
-        category.Name = newName;                  // CreatedDate toxunulmaz qalır
+        string newName = name.EnsureValidName(); 
         _categoryRepo.Update(category);
         return category;
     }

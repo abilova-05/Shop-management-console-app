@@ -35,7 +35,7 @@ public class ProductService : IProductService
     {
         var product = GetById(id);
 
-        // Hamısını əvvəlcə yoxlayırıq ki, səhv olarsa məhsul yarımçıq dəyişməsin
+        
         string newName = name.EnsureValidName();
         int newCount = count.EnsureValidCount();
         decimal newPrice = price.EnsureValidPrice();

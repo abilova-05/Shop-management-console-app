@@ -3,7 +3,6 @@ using Service.Helpers.Exceptions;
 
 namespace Service.Helpers.Extensions;
 
-// Yoxlama metodları: düzgündürsə dəyəri özünü qaytarır, səhvdirsə exception atır
 public static class ValidationExtensions
 {
     public static int EnsureValidId(this int id)
