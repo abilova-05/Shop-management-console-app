@@ -1,14 +1,11 @@
-﻿
-namespace Domain.Models
+﻿namespace Domain.Models
 {
-    public class Product :BaseEntity
+    public class Product : BaseEntity
     {
         public int Count { get; set; }
         public decimal Price { get; set; }
 
-        public Category Categories { get; set; }
-
-        public Category CategoryId { get; set; }
-
+        public int CategoryId { get; set; }
+        public Category Category { get; set; }
     }
 }

@@ -1,8 +1,8 @@
-﻿
-namespace Domain.Models
+﻿namespace Domain.Models
 {
-    public class Category:BaseEntity
+    public class Category : BaseEntity
     {
-        public List<Product> Products { get; set; };
+        public string Name { get; set; } // Əgər BaseEntity-də varsa, bu sətri silə bilərsən
+        public List<Product> Products { get; set; } = new List<Product>();
     }
 }

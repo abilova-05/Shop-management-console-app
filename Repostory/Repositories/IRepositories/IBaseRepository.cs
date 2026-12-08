@@ -9,10 +9,10 @@ namespace Repository.Repositories.IRepositories
 {
     public interface IBaseRepository<T> where T :BaseEntity
     {
-        void create(T entity);
-        void delete(T entity);
-        void update(T entity);
-        T getByid(int id);
-        List<T> getAll();
+        void Create(T entity);
+        void Delete(T entity);
+        void Update(T entity);
+        T GetById(int id);
+        List<T> GetAll();
     }
 }
