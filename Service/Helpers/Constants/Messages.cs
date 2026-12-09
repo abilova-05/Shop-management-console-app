@@ -6,17 +6,18 @@ public static class Messages
     public const string InvalidId = "Id müsbət tam ədəd olmalıdır.";
     public const string NameEmpty = "Ad boş ola bilməz.";
     public const string NameTooLongFormat = "Ad ən çox {0} simvol ola bilər.";
+    public const string NameNegative = "Ad mənfi ədəd ola bilməz.";
     public const string CountNegative = "Say mənfi ola bilməz.";
     public const string PriceNegative = "Qiymət mənfi ola bilməz.";
     public const string SearchTextEmpty = "Axtarış mətni boş ola bilməz.";
     public const string CategoryNameEmpty = "Kateqoriya adı boş ola bilməz.";
-    public const string CategoryNameOnlyDigits = "Kateqoriya adı yalnız rəqəmlərdən ibarət ola bilməz.";
-    public const string ProductNameOnlyDigits = "Məhsul adı yalnız rəqəmlərdən ibarət ola bilməz.";
-    public const string ProductNameStartsWithDigit = "Məhsul adı rəqəmlə başlaya bilməz.";
+    public const string CategoryNameOnlyDigits = "Kateqoriya adında ən azı bir hərf olmalıdır.";
+    public const string ProductNameOnlyDigits = "Məhsul adında ən azı bir hərf olmalıdır.";
 
     // Tapılmadı xətaları
     public const string CategoryNotFound = "Bu Id ilə kateqoriya tapılmadı.";
     public const string ProductNotFound = "Bu Id ilə məhsul tapılmadı.";
+    public const string CategoryNameNotFound = "Bu adda kateqoriya tapılmadı.";
 
     // Biznes qaydası
     public const string CategoryHasProducts = "Bu kateqoriyaya aid məhsullar var, silmək olmaz. Əvvəlcə həmin məhsulları silin.";
@@ -29,6 +30,7 @@ public static class Messages
     public const string NoCategoryFound = "Axtarışa uyğun kateqoriya tapılmadı.";
     public const string NoProductFound = "Axtarışa uyğun məhsul tapılmadı.";
     public const string NoCategoriesYet = "Əvvəlcə ən azı bir kateqoriya yaradın.";
+    public const string CategoryHasNoProducts = "Bu kateqoriyada məhsul yoxdur.";
 
     // Uğur mesajları
     public const string CategoryCreated = "Kateqoriya yaradıldı. Id: ";
@@ -42,5 +44,4 @@ public static class Messages
     public const string InvalidNumberFormat = "Yanlış format! Düzgün rəqəm daxil edin.";
     public const string InvalidChoice = "Belə bir seçim yoxdur. 0-15 arası rəqəm daxil edin.";
     public const string UnexpectedError = "Gözlənilməz xəta baş verdi. Yenidən cəhd edin.";
-
 }

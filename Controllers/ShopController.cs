@@ -2,6 +2,7 @@
 using Domain.Models;
 using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
+using Service.Helpers.Extensions;
 using Service.Services;
 
 namespace Controllers;
@@ -156,8 +157,10 @@ public class ShopController
         if (!ShowCategoriesForSelection()) return;
 
         string name = ConsoleHelper.ReadString("Məhsul adı");
-        int count = ConsoleHelper.ReadInt("Say");
-        decimal price = ConsoleHelper.ReadDecimal("Qiymət");
+        int count = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadInt("Say"), v => v.EnsureValidCount());
+        decimal price = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadDecimal("Qiymət"), v => v.EnsureValidPrice());
         int categoryId = ConsoleHelper.ReadInt("Kateqoriya Id");
 
         var product = _productService.Create(name, count, price, categoryId);
@@ -171,8 +174,10 @@ public class ShopController
         if (!ShowCategoriesForSelection()) return;
 
         string name = ConsoleHelper.ReadString("Yeni ad");
-        int count = ConsoleHelper.ReadInt("Yeni say");
-        decimal price = ConsoleHelper.ReadDecimal("Yeni qiymət");
+        int count = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadInt("Yeni say"), v => v.EnsureValidCount());
+        decimal price = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadDecimal("Yeni qiymət"), v => v.EnsureValidPrice());
         int categoryId = ConsoleHelper.ReadInt("Yeni kateqoriya Id");
 
         _productService.Update(id, name, count, price, categoryId);
@@ -208,7 +213,7 @@ public class ShopController
     private void FilterProductsByCategoryName()
     {
         string name = ConsoleHelper.ReadString("Kateqoriya adı (tam)");
-        PrintProducts(_productService.FilterByCategoryName(name), Messages.NoProductFound);
+        PrintProducts(_productService.FilterByCategoryName(name), Messages.CategoryHasNoProducts);
     }
 
     private void SortProductsByPrice()

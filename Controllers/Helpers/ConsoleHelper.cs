@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Service.Helpers.Constants;
+using Service.Helpers.Exceptions;
 
 namespace Controllers.Helpers;
 
@@ -48,6 +49,21 @@ public static class ConsoleHelper
                     CultureInfo.InvariantCulture, out decimal result))
                 return result;
             Error(Messages.InvalidNumberFormat);
+        }
+    }
+    public static T ReadUntilValid<T>(Func<T> read, Func<T, T> validate)
+    {
+        while (true)
+        {
+            T value = read();
+            try
+            {
+                return validate(value);
+            }
+            catch (AppException ex)
+            {
+                Error(ex.Message);
+            }
         }
     }
 }

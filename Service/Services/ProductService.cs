@@ -72,10 +72,14 @@ public class ProductService : IProductService
             .Where(p => p.Name.ContainsIgnoreCase(search))
             .ToList();
     }
-
     public List<Product> FilterByCategoryName(string categoryName)
     {
         string name = categoryName.EnsureNotEmpty(Messages.CategoryNameEmpty);
+
+        bool categoryExists = _categoryRepo.GetAll().Any(c => c.Name.EqualsIgnoreCase(name));
+        if (!categoryExists)
+            throw new NotFoundException(Messages.CategoryNameNotFound);
+
         return _productRepo.GetAll()
             .Where(p => p.Category.Name.EqualsIgnoreCase(name))
             .ToList();
@@ -94,6 +98,7 @@ public class ProductService : IProductService
     private static string ValidateName(string name)
     {
         return name.EnsureValidName()
+                   .EnsureNotNegativeNumber(Messages.NameNegative)
                    .EnsureNotOnlyDigits(Messages.ProductNameOnlyDigits);
     }
 

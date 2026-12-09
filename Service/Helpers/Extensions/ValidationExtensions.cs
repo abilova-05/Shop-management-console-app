@@ -1,10 +1,16 @@
 ﻿using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Service.Helpers.Extensions;
 
 public static class ValidationExtensions
 {
+    public static string NormalizeSpaces(this string name)
+    {
+        return Regex.Replace(name, @"\s+", " ");
+    }
     public static int EnsureValidId(this int id)
     {
         if (id <= 0) throw new InvalidInputException(Messages.InvalidId);
@@ -38,13 +44,23 @@ public static class ValidationExtensions
     }
     public static string EnsureNotOnlyDigits(this string name, string message)
     {
-        if (name.All(c => char.IsDigit(c) || char.IsWhiteSpace(c)))
+        if (!name.Any(char.IsLetter))
             throw new InvalidInputException(message);
         return name;
     }
     public static string EnsureNotStartsWithDigit(this string name, string message)
     {
         if (char.IsDigit(name[0]))
+            throw new InvalidInputException(message);
+        return name;
+    }
+    public static string EnsureNotNegativeNumber(this string name, string message)
+    {
+        string normalized = name.Replace(',', '.');
+        bool isNumber = decimal.TryParse(normalized, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture, out decimal number);
+
+        if (isNumber && number < 0)
             throw new InvalidInputException(message);
         return name;
     }

@@ -18,16 +18,12 @@ public class CategoryService : ICategoryService
         _categoryRepo = categoryRepo;
         _productRepo = productRepo;
     }
-
     public Category Create(string name)
     {
-        string newName = name.EnsureValidName();
-        CheckNameIsUnique(newName, 0);
-
-        var category = new Category
-        {
-            Name = name.EnsureValidName().EnsureNotOnlyDigits(Messages.CategoryNameOnlyDigits)
-        };
+        string newName = name.EnsureValidName()
+                             .EnsureNotNegativeNumber(Messages.NameNegative)
+                             .EnsureNotOnlyDigits(Messages.CategoryNameOnlyDigits);
+        var category = new Category { Name = newName };
         _categoryRepo.Create(category);
         return category;
     }
@@ -35,8 +31,10 @@ public class CategoryService : ICategoryService
     public Category Update(int id, string name)
     {
         var category = GetById(id);
-        string newName = name.EnsureValidName().EnsureNotOnlyDigits(Messages.CategoryNameOnlyDigits);
-        CheckNameIsUnique(newName, id);
+        string newName = name.EnsureValidName()
+                             .EnsureNotNegativeNumber(Messages.NameNegative)
+                             .EnsureNotOnlyDigits(Messages.CategoryNameOnlyDigits);
+        category.Name = newName;
         _categoryRepo.Update(category);
         return category;
     }
