@@ -10,6 +10,7 @@ public static class Messages
     public const string PriceNegative = "Qiymət mənfi ola bilməz.";
     public const string SearchTextEmpty = "Axtarış mətni boş ola bilməz.";
     public const string CategoryNameEmpty = "Kateqoriya adı boş ola bilməz.";
+    public const string CategoryNameOnlyDigits = "Kateqoriya adı yalnız rəqəmlərdən ibarət ola bilməz.";
 
     // Tapılmadı xətaları
     public const string CategoryNotFound = "Bu Id ilə kateqoriya tapılmadı.";

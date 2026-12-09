@@ -36,4 +36,10 @@ public static class ValidationExtensions
         if (price < 0) throw new InvalidInputException(Messages.PriceNegative);
         return price;
     }
+    public static string EnsureNotOnlyDigits(this string name, string message)
+    {
+        if (name.All(c => char.IsDigit(c) || char.IsWhiteSpace(c)))
+            throw new InvalidInputException(message);
+        return name;
+    }
 }
