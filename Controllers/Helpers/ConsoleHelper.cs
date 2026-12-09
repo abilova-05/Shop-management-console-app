@@ -1,10 +1,10 @@
 ﻿using System.Globalization;
 using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
+using Service.Helpers.Extensions;
 
 namespace Controllers.Helpers;
 
-// Konsol ilə bağlı bütün işlər (rəng, oxuma) burada toplanıb
 public static class ConsoleHelper
 {
     public static void Print(string message, ConsoleColor color)
@@ -33,9 +33,23 @@ public static class ConsoleHelper
         while (true)
         {
             string input = ReadString(prompt).Trim();
-            if (int.TryParse(input, out int result))
+            if (!string.IsNullOrEmpty(input) && int.TryParse(input, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int result))
                 return result;
+
             Error(Messages.InvalidNumberFormat);
+        }
+    }
+
+    // Yalnız müsbət (0 və ya mənfi olmayan) tam ədəd oxuyur (Say və ID üçün)
+    public static int ReadPositiveInt(string prompt, bool allowZero = false)
+    {
+        while (true)
+        {
+            int result = ReadInt(prompt);
+            if (allowZero ? result >= 0 : result > 0)
+                return result;
+
+            Error(Messages.CountNegative);
         }
     }
 
@@ -45,12 +59,40 @@ public static class ConsoleHelper
         while (true)
         {
             string input = ReadString(prompt).Trim().Replace(',', '.');
-            if (decimal.TryParse(input, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
+            if (!string.IsNullOrEmpty(input) &&
+                decimal.TryParse(input, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
                     CultureInfo.InvariantCulture, out decimal result))
                 return result;
+
             Error(Messages.InvalidNumberFormat);
         }
     }
+
+    // Yalnız müsbət onluq ədəd oxuyur (Qiymət üçün)
+    public static decimal ReadPositiveDecimal(string prompt, bool allowZero = false)
+    {
+        while (true)
+        {
+            decimal result = ReadDecimal(prompt);
+            if (allowZero ? result >= 0 : result > 0)
+                return result;
+
+            Error(Messages.PriceNegative);
+        }
+    }
+
+    // Ad oxuyarkən dərhal boşluqları təmizləyir və validasiya edir
+    public static string ReadValidName(string prompt, string onlyDigitsMessage)
+    {
+        return ReadUntilValid(
+            () => ReadString(prompt),
+            val => val.EnsureValidName()
+                      .NormalizeSpaces()
+                      .EnsureNotNegativeNumber(Messages.NameNegative)
+                      .EnsureNotOnlyDigits(onlyDigitsMessage)
+        );
+    }
+
     public static T ReadUntilValid<T>(Func<T> read, Func<T, T> validate)
     {
         while (true)

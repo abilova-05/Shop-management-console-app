@@ -25,7 +25,8 @@ public static class ValidationExtensions
 
     public static string EnsureValidName(this string? name)
     {
-        string trimmed = name.EnsureNotEmpty(Messages.NameEmpty);
+        string trimmed = name.EnsureNotEmpty(Messages.NameEmpty)
+                             .NormalizeSpaces(); 
         if (trimmed.Length > ValidationRules.MaxNameLength)
             throw new InvalidInputException(string.Format(Messages.NameTooLongFormat, ValidationRules.MaxNameLength));
         return trimmed;
@@ -33,18 +34,19 @@ public static class ValidationExtensions
 
     public static int EnsureValidCount(this int count)
     {
-        if (count < 0) throw new InvalidInputException(Messages.CountNegative);
+        if (count <= 0) throw new InvalidInputException(Messages.CountNegative);
         return count;
     }
 
     public static decimal EnsureValidPrice(this decimal price)
     {
-        if (price < 0) throw new InvalidInputException(Messages.PriceNegative);
+        if (price <= 0) throw new InvalidInputException(Messages.PriceNegative);
         return price;
     }
+
     public static string EnsureNotOnlyDigits(this string name, string message)
     {
-        if (!name.Any(char.IsLetter))
+        if (name.All(c => char.IsDigit(c) || char.IsWhiteSpace(c)))
             throw new InvalidInputException(message);
         return name;
     }

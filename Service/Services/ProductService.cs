@@ -19,17 +19,21 @@ public class ProductService : IProductService
 
     public Product Create(string name, int count, decimal price, int categoryId)
     {
-        var category = GetCategory(categoryId);
         string newName = ValidateName(name);
+        int validCount = count.EnsureValidCount();
+        decimal validPrice = price.EnsureValidPrice();
+        var category = GetCategory(categoryId);
+
         CheckNameIsUnique(newName, 0);
 
         var product = new Product
         {
             Name = newName,
-            Count = count.EnsureValidCount(),
-            Price = price.EnsureValidPrice(),
+            Count = validCount,
+            Price = validPrice,
             Category = category
         };
+
         _productRepo.Create(product);
         return product;
     }
@@ -38,17 +42,18 @@ public class ProductService : IProductService
     {
         var product = GetById(id);
 
-        // Hamısı əvvəl yoxlanır, sonra yazılır
         string newName = ValidateName(name);
-        CheckNameIsUnique(newName, id);
         int newCount = count.EnsureValidCount();
         decimal newPrice = price.EnsureValidPrice();
         var newCategory = GetCategory(categoryId);
+
+        CheckNameIsUnique(newName, id);
 
         product.Name = newName;
         product.Count = newCount;
         product.Price = newPrice;
         product.Category = newCategory;
+
         _productRepo.Update(product);
         return product;
     }
@@ -67,14 +72,18 @@ public class ProductService : IProductService
 
     public List<Product> SearchByName(string text)
     {
-        string search = text.EnsureNotEmpty(Messages.SearchTextEmpty);
+        string search = text.EnsureNotEmpty(Messages.SearchTextEmpty)
+                            .NormalizeSpaces();
+
         return _productRepo.GetAll()
             .Where(p => p.Name.ContainsIgnoreCase(search))
             .ToList();
     }
+
     public List<Product> FilterByCategoryName(string categoryName)
     {
-        string name = categoryName.EnsureNotEmpty(Messages.CategoryNameEmpty);
+        string name = categoryName.EnsureNotEmpty(Messages.CategoryNameEmpty)
+                                  .NormalizeSpaces();
 
         bool categoryExists = _categoryRepo.GetAll().Any(c => c.Name.EqualsIgnoreCase(name));
         if (!categoryExists)
@@ -98,6 +107,7 @@ public class ProductService : IProductService
     private static string ValidateName(string name)
     {
         return name.EnsureValidName()
+                   .NormalizeSpaces()
                    .EnsureNotNegativeNumber(Messages.NameNegative)
                    .EnsureNotOnlyDigits(Messages.ProductNameOnlyDigits);
     }

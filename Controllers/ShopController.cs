@@ -87,7 +87,6 @@ public class ShopController
         }
     }
 
-    // Bütün əməliyyatlar bu metodun içindən keçir: xətanı bir yerdə tuturuq
     private static void Execute(Action action)
     {
         try
@@ -108,29 +107,31 @@ public class ShopController
 
     private void CreateCategory()
     {
-        string name = ConsoleHelper.ReadString("Kateqoriya adı");
+        string name = ConsoleHelper.ReadValidName("Kateqoriya adı", Messages.CategoryNameOnlyDigits);
         var category = _categoryService.Create(name);
         ConsoleHelper.Success(Messages.CategoryCreated + category.Id);
     }
 
     private void UpdateCategory()
     {
-        int id = ConsoleHelper.ReadInt("Kateqoriya Id");
-        string name = ConsoleHelper.ReadString("Yeni ad");
+        int id = ConsoleHelper.ReadPositiveInt("Kateqoriya Id");
+        _categoryService.GetById(id);
+
+        string name = ConsoleHelper.ReadValidName("Yeni ad", Messages.CategoryNameOnlyDigits);
         _categoryService.Update(id, name);
         ConsoleHelper.Success(Messages.CategoryUpdated);
     }
 
     private void DeleteCategory()
     {
-        int id = ConsoleHelper.ReadInt("Silinəcək kateqoriya Id");
+        int id = ConsoleHelper.ReadPositiveInt("Silinəcək kateqoriya Id");
         _categoryService.Delete(id);
         ConsoleHelper.Success(Messages.CategoryDeleted);
     }
 
     private void GetCategoryById()
     {
-        int id = ConsoleHelper.ReadInt("Kateqoriya Id");
+        int id = ConsoleHelper.ReadPositiveInt("Kateqoriya Id");
         PrintCategories(new List<Category> { _categoryService.GetById(id) }, string.Empty);
     }
 
@@ -141,7 +142,16 @@ public class ShopController
 
     private void SearchCategoriesByName()
     {
-        string text = ConsoleHelper.ReadString("Axtarış mətni");
+        if (_categoryService.GetAll().Count == 0)
+        {
+            ConsoleHelper.Warning(Messages.CategoryListEmpty);
+            return;
+        }
+
+        string text = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadString("Axtarış mətni"),
+            v => v.EnsureNotEmpty(Messages.SearchTextEmpty).NormalizeSpaces());
+
         PrintCategories(_categoryService.SearchByName(text), Messages.NoCategoryFound);
     }
 
@@ -156,12 +166,12 @@ public class ShopController
     {
         if (!ShowCategoriesForSelection()) return;
 
-        string name = ConsoleHelper.ReadString("Məhsul adı");
+        string name = ConsoleHelper.ReadValidName("Məhsul adı", Messages.ProductNameOnlyDigits);
         int count = ConsoleHelper.ReadUntilValid(
             () => ConsoleHelper.ReadInt("Say"), v => v.EnsureValidCount());
         decimal price = ConsoleHelper.ReadUntilValid(
             () => ConsoleHelper.ReadDecimal("Qiymət"), v => v.EnsureValidPrice());
-        int categoryId = ConsoleHelper.ReadInt("Kateqoriya Id");
+        int categoryId = ConsoleHelper.ReadPositiveInt("Kateqoriya Id");
 
         var product = _productService.Create(name, count, price, categoryId);
         ConsoleHelper.Success(Messages.ProductCreated + product.Id);
@@ -169,16 +179,16 @@ public class ShopController
 
     private void UpdateProduct()
     {
-        int id = ConsoleHelper.ReadInt("Məhsul Id");
-        _productService.GetById(id); // məhsul yoxdursa, boş yerə sual verməyək
+        int id = ConsoleHelper.ReadPositiveInt("Məhsul Id");
+        _productService.GetById(id);
         if (!ShowCategoriesForSelection()) return;
 
-        string name = ConsoleHelper.ReadString("Yeni ad");
+        string name = ConsoleHelper.ReadValidName("Yeni ad", Messages.ProductNameOnlyDigits);
         int count = ConsoleHelper.ReadUntilValid(
             () => ConsoleHelper.ReadInt("Yeni say"), v => v.EnsureValidCount());
         decimal price = ConsoleHelper.ReadUntilValid(
             () => ConsoleHelper.ReadDecimal("Yeni qiymət"), v => v.EnsureValidPrice());
-        int categoryId = ConsoleHelper.ReadInt("Yeni kateqoriya Id");
+        int categoryId = ConsoleHelper.ReadPositiveInt("Yeni kateqoriya Id");
 
         _productService.Update(id, name, count, price, categoryId);
         ConsoleHelper.Success(Messages.ProductUpdated);
@@ -186,14 +196,14 @@ public class ShopController
 
     private void DeleteProduct()
     {
-        int id = ConsoleHelper.ReadInt("Silinəcək məhsul Id");
+        int id = ConsoleHelper.ReadPositiveInt("Silinəcək məhsul Id");
         _productService.Delete(id);
         ConsoleHelper.Success(Messages.ProductDeleted);
     }
 
     private void GetProductById()
     {
-        int id = ConsoleHelper.ReadInt("Məhsul Id");
+        int id = ConsoleHelper.ReadPositiveInt("Məhsul Id");
         var p = _productService.GetById(id);
 
         ConsoleHelper.Print($"Id        : {p.Id}", ConsoleColor.White);
@@ -206,13 +216,27 @@ public class ShopController
 
     private void SearchProductsByName()
     {
-        string text = ConsoleHelper.ReadString("Axtarış mətni");
+        if (_productService.GetAll().Count == 0)
+        {
+            ConsoleHelper.Warning(Messages.ProductListEmpty);
+            return;
+        }
+
+        string text = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadString("Axtarış mətni"),
+            v => v.EnsureNotEmpty(Messages.SearchTextEmpty).NormalizeSpaces());
+
         PrintProducts(_productService.SearchByName(text), Messages.NoProductFound);
     }
 
     private void FilterProductsByCategoryName()
     {
-        string name = ConsoleHelper.ReadString("Kateqoriya adı (tam)");
+        if (!ShowCategoriesForSelection()) return;
+
+        string name = ConsoleHelper.ReadUntilValid(
+            () => ConsoleHelper.ReadString("Kateqoriya adı (tam)"),
+            v => v.EnsureNotEmpty(Messages.CategoryNameEmpty).NormalizeSpaces());
+
         PrintProducts(_productService.FilterByCategoryName(name), Messages.CategoryHasNoProducts);
     }
 
@@ -226,9 +250,6 @@ public class ShopController
         PrintProducts(_productService.GetAll(), Messages.ProductListEmpty);
     }
 
-    // ---------- Çıxış (print) köməkçiləri ----------
-
-    // Məhsul yaradanda/yeniləyəndə mövcud kateqoriyaları göstərir
     private bool ShowCategoriesForSelection()
     {
         var categories = _categoryService.GetAll();
