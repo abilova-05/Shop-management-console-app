@@ -21,7 +21,10 @@ public class CategoryService : ICategoryService
 
     public Category Create(string name)
     {
-        var category = new Category { Name = name.EnsureValidName() };
+        string newName = name.EnsureValidName();
+        CheckNameIsUnique(newName, 0);
+
+        var category = new Category { Name = newName };
         _categoryRepo.Create(category);
         return category;
     }
@@ -29,7 +32,8 @@ public class CategoryService : ICategoryService
     public Category Update(int id, string name)
     {
         var category = GetById(id);
-        string newName = name.EnsureValidName(); 
+        string newName = name.EnsureValidName();
+        CheckNameIsUnique(newName, id);
         _categoryRepo.Update(category);
         return category;
     }
@@ -67,5 +71,12 @@ public class CategoryService : ICategoryService
     public List<Category> GetAll()
     {
         return _categoryRepo.GetAll();
+    }
+    private void CheckNameIsUnique(string name, int currentId)
+    {
+        bool exists = _categoryRepo.GetAll()
+            .Any(c => c.Name.EqualsIgnoreCase(name) && c.Id != currentId);
+        if (exists)
+            throw new BusinessRuleException(Messages.CategoryNameExists);
     }
 }

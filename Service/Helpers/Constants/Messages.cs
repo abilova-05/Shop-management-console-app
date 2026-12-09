@@ -17,6 +17,8 @@ public static class Messages
 
     // Biznes qaydası
     public const string CategoryHasProducts = "Bu kateqoriyaya aid məhsullar var, silmək olmaz. Əvvəlcə həmin məhsulları silin.";
+    public const string CategoryNameExists = "Bu adda kateqoriya artıq var.";
+    public const string ProductNameExists = "Bu adda məhsul artıq var.";
 
     // Siyahı boşdur / nəticə yoxdur
     public const string CategoryListEmpty = "Heç bir kateqoriya yoxdur.";
