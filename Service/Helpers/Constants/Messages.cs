@@ -11,6 +11,8 @@ public static class Messages
     public const string SearchTextEmpty = "Axtarış mətni boş ola bilməz.";
     public const string CategoryNameEmpty = "Kateqoriya adı boş ola bilməz.";
     public const string CategoryNameOnlyDigits = "Kateqoriya adı yalnız rəqəmlərdən ibarət ola bilməz.";
+    public const string ProductNameOnlyDigits = "Məhsul adı yalnız rəqəmlərdən ibarət ola bilməz.";
+    public const string ProductNameStartsWithDigit = "Məhsul adı rəqəmlə başlaya bilməz.";
 
     // Tapılmadı xətaları
     public const string CategoryNotFound = "Bu Id ilə kateqoriya tapılmadı.";
@@ -40,4 +42,5 @@ public static class Messages
     public const string InvalidNumberFormat = "Yanlış format! Düzgün rəqəm daxil edin.";
     public const string InvalidChoice = "Belə bir seçim yoxdur. 0-15 arası rəqəm daxil edin.";
     public const string UnexpectedError = "Gözlənilməz xəta baş verdi. Yenidən cəhd edin.";
+
 }

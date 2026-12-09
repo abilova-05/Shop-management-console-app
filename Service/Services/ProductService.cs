@@ -20,7 +20,7 @@ public class ProductService : IProductService
     public Product Create(string name, int count, decimal price, int categoryId)
     {
         var category = GetCategory(categoryId);
-        string newName = name.EnsureValidName();
+        string newName = ValidateName(name);
         CheckNameIsUnique(newName, 0);
 
         var product = new Product
@@ -38,8 +38,8 @@ public class ProductService : IProductService
     {
         var product = GetById(id);
 
-        
-        string newName = name.EnsureValidName();
+        // Hamısı əvvəl yoxlanır, sonra yazılır
+        string newName = ValidateName(name);
         CheckNameIsUnique(newName, id);
         int newCount = count.EnsureValidCount();
         decimal newPrice = price.EnsureValidPrice();
@@ -91,11 +91,18 @@ public class ProductService : IProductService
         return _productRepo.GetAll();
     }
 
+    private static string ValidateName(string name)
+    {
+        return name.EnsureValidName()
+                   .EnsureNotOnlyDigits(Messages.ProductNameOnlyDigits);
+    }
+
     private Category GetCategory(int categoryId)
     {
         categoryId.EnsureValidId();
         return _categoryRepo.GetById(categoryId) ?? throw new NotFoundException(Messages.CategoryNotFound);
     }
+
     private void CheckNameIsUnique(string name, int currentId)
     {
         bool exists = _productRepo.GetAll()

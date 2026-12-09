@@ -42,4 +42,10 @@ public static class ValidationExtensions
             throw new InvalidInputException(message);
         return name;
     }
+    public static string EnsureNotStartsWithDigit(this string name, string message)
+    {
+        if (char.IsDigit(name[0]))
+            throw new InvalidInputException(message);
+        return name;
+    }
 }
